@@ -1,0 +1,6 @@
+{
+  "react-native": {
+    "messaging_installation_id_enabled": true,
+    "crashlytics_debug_enabled": true
+  }
+}
