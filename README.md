@@ -1,113 +1,79 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# MyFirstApp
 
-# Getting Started
+A React Native CLI app (Android) with Firebase, tasks, a product cart, address management and crash monitoring.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Features
 
-## Step 1: Start Metro
+- **Authentication:** register, login, password reset and email verification (Firebase Auth)
+- **Tasks:** add, edit, complete and delete, stored in Firestore
+- **Products and cart:** product list, details and a Firestore-backed cart
+- **Address management:** pick a location on an OpenStreetMap map, reverse geocoding, form validation, save, edit, delete and set a default address
+- **Location permissions:** handles denied, blocked, GPS off and timeout
+- **Push notifications:** Firebase Cloud Messaging
+- **Deep linking:** `myfirstapp://` URL scheme
+- **Crash handling:** error boundaries with fallback screens, and Firebase Crashlytics for JavaScript and native crashes
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Tech stack
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+React Native 0.89.1, React 19, React Navigation 7, React Native Firebase 27, react-native-webview with Leaflet, react-native-geolocation-service.
 
-```sh
-# Using npm
-npm start
+## Project structure
 
-# OR using Yarn
-yarn start
+```
+src/
+  components/   Reusable UI (form, map, error boundary)
+  config/       Firebase setup
+  context/      Cart state
+  hooks/        useFetch
+  navigation/   Tabs, product stack, deep links
+  screens/      App screens
+  services/     Auth, addresses, geocoding, location
+  utils/        Validation and error reporting
 ```
 
-## Step 2: Build and run your app
+## Setup
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+Requirements: Node.js, Android Studio with the Android SDK, and an Android phone or emulator. See the [React Native environment setup](https://reactnative.dev/docs/set-up-your-environment).
 
-### Android
+1. Install dependencies:
 
-```sh
-# Using npm
-npm run android
+   ```bash
+   npm install
+   ```
 
-# OR using Yarn
-yarn android
+2. In Firebase, enable Authentication (Email/Password), Firestore, Cloud Messaging and Crashlytics.
+3. Download `google-services.json` for package `com.myfirstapp` into `android/app/`.
+4. Make sure `android/app/debug.keystore` exists. Neither file is stored in Git.
+5. Publish the Firestore security rules so that each user can access only their own data under `users/{uid}`.
+6. Run the app:
+
+   ```bash
+   npx react-native run-android
+   ```
+
+## Release build (Windows)
+
+```powershell
+cd android
+.\gradlew.bat assembleRelease
+.\gradlew.bat app:uploadCrashlyticsSymbolFileRelease
+adb install -r .\app\build\outputs\apk\release\app-release.apk
 ```
 
-### iOS
+The release build is currently signed with the debug keystore. Create a release keystore before distributing the app.
 
-New apps use Swift Package Manager (SPM) for iOS dependencies. `init` sets this up for you, so you do not need CocoaPods or `pod install`.
+## Crash handling
 
-```sh
-# Using npm
-npm run ios
+| Error type | What happens |
+|---|---|
+| Screen render error | Fallback screen, reported to Crashlytics |
+| Caught async error | Message or log in the app; most are reported to Crashlytics |
+| Native fatal crash | App closes; report is sent on the next launch |
 
-# OR using Yarn
-yarn ios
-```
+## Map services
 
-When you add or remove a native library, the next iOS build picks up the change. To refresh the Swift Package Manager setup by hand, run:
+The app uses the public OpenStreetMap servers, which are meant for light use. Read the [Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/) and [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) before releasing. Map and address data © OpenStreetMap contributors.
 
-```sh
-npx react-native spm update
-```
+## Limitations
 
-If `init` printed a warning that the Swift Package Manager setup failed, run this command in the project folder, then try again:
-
-```sh
-npx react-native spm add --deintegrate
-```
-
-#### Using CocoaPods instead
-
-To create a new app with CocoaPods, add `--skip-spm` to the `init` command:
-
-```sh
-npx @react-native-community/cli@latest init MyApp --skip-spm
-```
-
-To switch an existing app from Swift Package Manager to CocoaPods, run:
-
-```sh
-npx react-native spm deinit
-bundle install
-cd ios && bundle exec pod install
-```
-
-With CocoaPods, run `bundle exec pod install` again each time you update your native dependencies. For more information, see the [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+- Android only; Firebase is not configured for iOS.
